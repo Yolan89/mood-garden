@@ -7,25 +7,34 @@ const message = document.getElementById("message");
 const stats = document.getElementById("stats");
 const garden = document.getElementById("garden");
 
-happyBtn.addEventListener("click", () => {
-
+function getToday() {
   const today = new Date().toLocaleDateString("es-MX", {
     weekday: "long"
   });
 
-  const capitalizedDay =
-    today.charAt(0).toUpperCase() + today.slice(1);
-  console.log(capitalizedDay);
+  return today.charAt(0).toUpperCase() + today.slice(1);
+}
+
+function getDate() {
+  const date = new Date().toISOString().slice(0, 10);
+  return date;
+}
+
+const plants = JSON.parse(localStorage.getItem("moodGarden")) || [];
+
+
+happyBtn.addEventListener("click", () => {
 
   const plantMood = {
     emoji: "🌸",
     mood: "happy",
     className: "happy-plant",
-    day: capitalizedDay,
+    day: getToday(),
+    date: getDate(),
     message: "Tu jardín florece 🌸"
   }
 
- plants.push(plantMood);
+  plants.push(plantMood);
 
   saveGarden()
   playSound()
@@ -36,46 +45,32 @@ happyBtn.addEventListener("click", () => {
 
 tiredBtn.addEventListener("click", () => {
 
-  const today = new Date().toLocaleDateString("es-MX", {
-    weekday: "long"
-  });
+  const plantMood = {
+    emoji: "🪸",
+    mood: "tired",
+    className: "tired-plant",
+    day: getToday(),
+    date: getDate(),
+    message: "Hoy fue un día difícil, descansa 🪸"
+  };
 
-  const capitalizedDay =
-    today.charAt(0).toUpperCase() + today.slice(1);
-  console.log(capitalizedDay);
+  plants.push(plantMood);
 
+  saveGarden();
+  playSound();
+  renderGarden();
 
-const plantMood = {
-  emoji: "🪸",
-  mood: "tired",
-  className: "tired-plant",
-  day: capitalizedDay,
-  message: "Hoy fue un día difícil, descansa 🪸"
-};
-
-plants.push(plantMood);
-
-saveGarden();
-playSound();
-renderGarden();
-
-message.textContent = plantMood.message
+  message.textContent = plantMood.message
 });
 
 mystiqueBtn.addEventListener("click", () => {
-  const today = new Date().toLocaleDateString("es-MX", {
-    weekday: "long"
-  });
 
-  const capitalizedDay =
-    today.charAt(0).toUpperCase() + today.slice(1);
-  console.log(capitalizedDay);
-
-  const plantMood ={
+  const plantMood = {
     emoji: "🪬",
     mood: "mystique",
     className: "mystique-plant",
-    day: capitalizedDay,
+    day: getToday(),
+    date: getDate(),
     message: "Tus energías estan floreciendo 🪬"
   };
 
@@ -100,7 +95,6 @@ deletePlant.addEventListener("click", () => {
 
 });
 
-const plants = JSON.parse(localStorage.getItem("moodGarden")) || [];
 
 
 function renderGarden() {
@@ -114,6 +108,7 @@ function renderGarden() {
                 </span>
 
                 <p>${plant.day}</p>
+                <p>${plant.date}</p>
                 
                 <p>${plant.message}</p>
             </div>
@@ -123,16 +118,25 @@ function renderGarden() {
   counter.textContent = `Tienes ${plants.length} plantitas 🌱`;
 
   const moodStats = plants.reduce((acc, plant) => {
-  if (!acc[plant.mood]) {
-    acc[plant.mood] = 0;
-  }
+    if (!acc[plant.mood]) {
+      acc[plant.mood] = 0;
+    }
 
-  acc[plant.mood] += 1;
+    acc[plant.mood] += 1;
 
-  return acc;
-}, {});
+    return acc;
+  }, {});
+  
 
-stats.innerHTML = `
+  const weekStart = "2026-08-31";
+  const weekEnd = "2026-09-06";
+
+  const plantsWeek = plants.filter(plantWeek => plantWeek.weekStart && plantWeek.weekEnd)
+
+  console.log(plantsWeek);
+  
+
+  stats.innerHTML = `
   <p>🌸 Happy: ${moodStats.happy || 0}</p>
   <p>🪸 Tired: ${moodStats.tired || 0}</p>
   <p>🪬 Mystique: ${moodStats.mystique || 0}</p>
@@ -144,7 +148,7 @@ function saveGarden() {
   localStorage.setItem("moodGarden", JSON.stringify(plants));
 }
 
-new Audio("SONIDO").play()
+
 
 function playSound() {
   const sound = new Audio("pop.mp3")
@@ -154,7 +158,7 @@ function playSound() {
 
 
 console.log(plants);
-console.log(renderGarden());
+renderGarden();
 
 
 
